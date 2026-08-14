@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "AI 工具库",
+  "navigationBarBackgroundColor": "#071322",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#06101e",
+  "backgroundTextStyle": "light",
+  "enablePullDownRefresh": true
+}

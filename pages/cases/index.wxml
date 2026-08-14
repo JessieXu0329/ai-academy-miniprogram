@@ -1,0 +1,109 @@
+<view class="page browse-page">
+  <view class="page-content">
+    <view class="hero">
+      <view class="hero-badge">真实场景 · 实操教程</view>
+      <view class="hero-title">AI 场景落地空间</view>
+      <view class="hero-subtitle">从真实岗位与业务场景出发，把 AI 能力落到每一次具体任务。</view>
+    </view>
+
+    <scroll-view class="mode-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="mode-panel">
+        <view
+          class="mode-item {{activeMode === item.key ? 'active' : ''}}"
+          wx:for="{{modes}}"
+          wx:key="key"
+          data-mode="{{item.key}}"
+          bindtap="selectMode"
+        >
+          <view class="mode-label">{{item.label}}</view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="content-shell">
+      <view class="content-header">
+        <view>
+          <view class="section-title">AI 场景落地空间</view>
+          <view class="result-count" wx:if="{{activeMode === 'gallery'}}">共 {{galleryImages.length}} 张场景图片</view>
+          <view class="result-count" wx:else>共 {{tutorials.length}} 门教程</view>
+        </view>
+      </view>
+
+      <view class="search" wx:if="{{activeMode !== 'gallery'}}">
+        <view class="search-icon"></view>
+        <input
+          value="{{query}}"
+          placeholder="搜索教程"
+          placeholder-class="search-placeholder"
+          confirm-type="search"
+          bindinput="search"
+        />
+      </view>
+
+      <scroll-view class="category-scroll" wx:if="{{activeMode === 'role'}}" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="category-track">
+          <view class="category {{activeRoleTag === '全部' ? 'active' : ''}}" data-value="全部" bindtap="selectRoleTag">全部岗位</view>
+          <view
+            class="category {{activeRoleTag === item ? 'active' : ''}}"
+            wx:for="{{roleCategories}}"
+            wx:key="*this"
+            data-value="{{item}}"
+            bindtap="selectRoleTag"
+          >{{item}}</view>
+        </view>
+      </scroll-view>
+
+      <scroll-view class="category-scroll" wx:elif="{{activeMode === 'scene'}}" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="category-track">
+          <view class="category {{activeSceneTag === '全部' ? 'active' : ''}}" data-value="全部" bindtap="selectSceneTag">全部场景</view>
+          <view
+            class="category {{activeSceneTag === item ? 'active' : ''}}"
+            wx:for="{{sceneCategories}}"
+            wx:key="*this"
+            data-value="{{item}}"
+            bindtap="selectSceneTag"
+          >{{item}}</view>
+        </view>
+      </scroll-view>
+
+      <block wx:if="{{activeMode === 'gallery'}}">
+        <view class="state-card" wx:if="{{loadingGallery}}"><view class="loader"><text></text><text></text><text></text></view><view>正在同步场景图库</view></view>
+        <view class="state-card error" wx:elif="{{galleryFailed}}"><view class="state-symbol">!</view><view class="state-title">场景图片加载失败</view><view class="state-copy">请检查网络连接后重新加载</view><button class="retry-button" bindtap="loadGallery">重新加载</button></view>
+        <view class="state-card" wx:elif="{{!galleryImages.length}}"><view class="state-symbol">◇</view><view class="state-title">管理员尚未上传场景图片</view></view>
+        <view class="gallery-grid" wx:else>
+          <view
+            class="gallery-card"
+            wx:for="{{galleryImages}}"
+            wx:key="id"
+            data-url="{{item.url}}"
+            bindtap="previewImage"
+          >
+            <image src="{{item.url}}" mode="aspectFill" lazy-load />
+            <view class="gallery-shade"></view>
+            <view class="gallery-title" wx:if="{{item.title}}">{{item.title}}</view>
+            <view class="zoom-pill"><text class="zoom-symbol">＋</text> 查看大图</view>
+          </view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="state-card" wx:if="{{loadingTutorials}}"><view class="loader"><text></text><text></text><text></text></view><view>正在同步教程索引</view></view>
+        <view class="state-card error" wx:elif="{{tutorialFailed}}"><view class="state-symbol">!</view><view class="state-title">教程加载失败</view><view class="state-copy">请稍后重试或下拉刷新页面</view><button class="retry-button" bindtap="loadTutorials">重新加载</button></view>
+        <view class="state-card" wx:elif="{{!tutorials.length}}"><view class="state-symbol">⌕</view><view class="state-title">暂时没有找到相关教程</view><view class="state-copy">请更换筛选条件或搜索词试试</view></view>
+        <view class="tutorial-list" wx:else>
+          <view class="tutorial-card" wx:for="{{tutorials}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
+            <view class="tutorial-icon"><image src="{{item.iconUrl}}" mode="aspectFit" /></view>
+            <view class="tutorial-main">
+              <view class="tutorial-tags" wx:if="{{item.displayTags.length}}">
+                <text wx:for="{{item.displayTags}}" wx:for-item="tag" wx:key="id">{{tag.name}}</text>
+              </view>
+              <view class="tutorial-title">{{item.title}}</view>
+              <view class="tutorial-desc">{{item.description || '跟随步骤完成一个真实 AI 任务'}}</view>
+              <view class="tutorial-footer"><text class="duration">◷ {{item.duration || 5}} 分钟</text><text class="start-link">开始学习 <text>›</text></text></view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

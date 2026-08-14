@@ -1,0 +1,43 @@
+<view class="page detail">
+  <view class="loading-state" wx:if="{{loading}}" aria-label="正在加载教程">
+    <view class="loading-mark"><view></view><view></view><view></view></view>
+    <view class="loading-title">正在加载教程</view>
+    <view class="loading-hint">内容准备中，请稍候</view>
+    <view class="loading-card card"><view></view><view></view><view></view></view>
+  </view>
+  <view class="error card" wx:elif="{{error}}">
+    <view class="error-icon">!</view>
+    <view class="error-title">暂时无法查看</view>
+    <view class="error-text">{{error}}</view>
+    <button class="primary-btn error-action" bindtap="handleErrorAction">{{errorAction === 'login' ? '前往登录' : errorAction === 'vip' ? '查看会员权益' : '重新加载'}}</button>
+  </view>
+  <block wx:elif="{{tutorial}}">
+    <view class="tutorial-heading">
+      <view class="heading-actions">
+        <view class="difficulty-pill">{{tutorial.difficultyText}}</view>
+        <button class="share-button" open-type="share" aria-label="分享这个教程"><text>↗</text> 分享教程</button>
+      </view>
+      <view class="title">{{tutorial.title}}</view>
+      <view class="desc" wx:if="{{tutorial.description}}">{{tutorial.description}}</view>
+    </view>
+    <view class="player-band">
+      <video wx:if="{{tutorial.videoUrl}}" class="video" src="{{tutorial.videoUrl}}" poster="{{tutorial.imageUrl}}" controls object-fit="contain" enable-progress-gesture show-mute-btn></video>
+      <image wx:elif="{{tutorial.imageUrl}}" class="cover" src="{{tutorial.imageUrl}}" mode="widthFix" data-url="{{tutorial.imageUrl}}" bindtap="previewCover" show-menu-by-longpress/>
+      <view wx:else class="text-course"><view class="text-course-icon">▤</view><view>图文实操教程</view><text>预计 {{tutorial.duration || 5}} 分钟完成</text></view>
+    </view>
+    <view class="content card" wx:if="{{tutorial.content}}"><rich-text nodes="{{contentNodes}}" user-select></rich-text></view>
+    <view class="content prompt-section card" wx:if="{{tutorial.prompt}}">
+      <view class="content-title"><text>提示词</text><view>复制后直接使用</view></view>
+      <view class="prompt"><text user-select>{{tutorial.prompt}}</text></view>
+      <button class="primary-btn copy-prompt" bindtap="copyPrompt">复制提示词</button>
+    </view>
+    <view class="resource-actions" wx:if="{{tutorial.toolUrl || tutorial.pdfUrl}}">
+      <button class="resource-button" wx:if="{{tutorial.toolUrl}}" data-field="toolUrl" bindtap="copyLink">复制工具链接</button>
+      <button class="resource-button" wx:if="{{tutorial.pdfUrl}}" data-field="pdfUrl" bindtap="copyLink">复制讲义链接</button>
+    </view>
+    <view class="feedback card" wx:if="{{!feedback}}"><view class="feedback-title">这个场景搞定了吗？</view><text>你的反馈会帮助我们改进教程。</text><view class="feedback-actions"><button class="primary-btn" loading="{{submittingFeedback}}" disabled="{{submittingFeedback}}" data-result="done" bindtap="feedback">搞定了</button><button class="feedback-ghost" loading="{{submittingFeedback}}" disabled="{{submittingFeedback}}" data-result="stuck" bindtap="feedback">还不行</button></view></view>
+    <view class="feedback result-card card" wx:elif="{{feedback === 'done'}}"><view class="result-icon">✓</view><view class="feedback-title">完成了一个场景</view><text>继续尝试相邻场景，把方法变成真正的生产力。</text></view>
+    <view class="feedback help-panel card" wx:else><view class="help-tag">继续帮你解决</view><view class="feedback-title">具体卡在哪一步？</view><text>可以让 AI 学友针对你的问题继续拆解，也可以重新检查步骤和提示词。</text><view class="feedback-actions"><button class="primary-btn" bindtap="askCoach">问问 AI 学友</button><button class="feedback-ghost" bindtap="retryTutorial">返回教程重试</button></view></view>
+    <block wx:if="{{feedback === 'done' && related.length}}"><view class="section-title">接下来可以学</view><view class="related card" wx:for="{{related}}" wx:key="id" data-id="{{item.id}}" bindtap="openRelated" hover-class="touch-active"><view><view>{{item.title}}</view><text>{{item.duration || 5}} 分钟 · {{item.difficultyText}}</text></view><text class="related-arrow">›</text></view></block>
+  </block>
+</view>

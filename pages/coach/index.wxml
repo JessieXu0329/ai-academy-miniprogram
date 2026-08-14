@@ -1,0 +1,48 @@
+  <view class="coach-page">
+  <view class="chat-header">
+    <view class="history-btn" aria-role="button" bindtap="toggleHistory" aria-label="查看历史对话" hover-class="control-active"><view></view><view></view><view></view></view>
+    <view class="coach-logo">AI</view>
+    <view class="chat-title">{{activeTitle}}</view>
+    <view class="new-btn" aria-role="button" bindtap="createSession" aria-label="新建对话" hover-class="control-active">＋</view>
+  </view>
+
+  <scroll-view class="messages" scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{scrollInto}}" scroll-with-animation>
+    <view class="messages-inner">
+      <view id="message-{{index}}" class="message-row {{item.sender}}" wx:for="{{messages}}" wx:key="id">
+        <view class="avatar">{{item.sender === 'coach' ? 'AI' : '我'}}</view>
+        <view class="message-content">
+          <view class="bubble">
+            <view class="file-card" wx:if="{{item.fileName}}"><text>附件</text><view>{{item.fileName}}</view></view>
+            <rich-text wx:if="{{item.sender === 'coach'}}" nodes="{{item.nodes}}" user-select></rich-text>
+            <text wx:else user-select>{{item.text}}</text>
+            <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="widthFix" data-url="{{item.imageUrl}}" bindtap="previewImage" lazy-load show-menu-by-longpress/>
+            <view class="recommend" wx:for="{{item.tutorials}}" wx:for-item="tutorial" wx:key="id" data-id="{{tutorial.id}}" bindtap="openTutorial" hover-class="recommend-active"><text>{{tutorial.title}}</text><text>开始学习 ›</text></view>
+          </view>
+          <view class="speak-btn" wx:if="{{item.sender === 'coach' && item.text}}" data-text="{{item.text}}" aria-role="button" bindtap="speak" aria-label="朗读这条回复" hover-class="control-active"><text></text>朗读</view>
+        </view>
+      </view>
+      <view class="welcome-prompts" wx:if="{{messages.length === 1}}"><view class="prompt-chip" data-text="帮我制作一份专业的工作汇报" bindtap="usePrompt" hover-class="prompt-active">制作工作汇报</view><view class="prompt-chip" data-text="如何用 AI 分析 Excel 数据" bindtap="usePrompt" hover-class="prompt-active">分析表格数据</view><view class="prompt-chip" data-text="帮我设计一个 AI 学习计划" bindtap="usePrompt" hover-class="prompt-active">制定学习计划</view></view>
+      <view class="thinking" wx:if="{{sending}}"><view class="avatar">AI</view><view class="thinking-bubble"><text></text><text></text><text></text></view></view>
+      <view class="scroll-spacer"></view>
+    </view>
+  </scroll-view>
+
+  <view class="attachment" wx:if="{{attachment}}"><view class="file-icon">文</view><text class="file-name">{{attachment.name}}</text><view class="attachment-remove" aria-role="button" bindtap="removeAttachment" aria-label="移除附件" hover-class="control-active">×</view></view>
+  <view class="composer">
+    <view class="input-shell">
+      <textarea auto-height fixed maxlength="1000" cursor-spacing="18" show-confirm-bar="{{false}}" disable-default-padding="{{true}}" value="{{input}}" placeholder="描述你想完成的任务..." placeholder-class="input-placeholder" bindinput="input"/>
+      <view class="composer-actions">
+        <view class="attach-btn" aria-role="button" bindtap="attach" aria-label="添加附件" hover-class="control-active"><text class="attach-icon">＋</text><text>上传文件</text></view>
+        <view class="send-btn {{sending || (!input && !attachment) ? 'is-disabled' : 'is-ready'}}" aria-role="button" bindtap="send" aria-label="发送" aria-disabled="{{sending || (!input && !attachment)}}" hover-class="control-active">{{sending ? '发送中' : '发送'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="drawer-mask" wx:if="{{showHistory}}" bindtap="closeHistory"></view>
+  <view class="history-drawer {{showHistory ? 'show' : ''}}">
+    <view class="drawer-head"><view class="drawer-main"><text>对话记录</text><view class="drawer-new-btn" aria-role="button" bindtap="createSession" hover-class="control-active">＋ 新建对话</view></view><view class="drawer-close" aria-role="button" bindtap="closeHistory" aria-label="关闭对话记录" hover-class="control-active">×</view></view>
+    <scroll-view class="session-list" scroll-y>
+      <view class="session {{activeSessionId === item.id ? 'active' : ''}}" wx:for="{{sessions}}" wx:key="id" data-id="{{item.id}}" bindtap="selectSession" hover-class="session-hover"><text>{{item.title}}</text><view class="session-delete" aria-role="button" data-id="{{item.id}}" catchtap="deleteSession" aria-label="删除这条对话" hover-class="control-active">删除</view></view>
+    </scroll-view>
+  </view>
+</view>

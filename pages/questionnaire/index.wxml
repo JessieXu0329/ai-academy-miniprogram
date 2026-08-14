@@ -1,0 +1,33 @@
+<view class="page questionnaire-page">
+  <view class="hero">
+    <view class="hero-title">定制你的学习内容</view>
+    <view class="hero-subtitle">完成 3 项选择，我们会为你推荐更合适的案例。</view>
+    <view class="progress-row">
+      <view class="progress-segments"><view class="{{level ? 'active' : ''}}"></view><view class="{{selected.length ? 'active' : ''}}"></view><view class="{{dailyTime ? 'active' : ''}}"></view></view>
+      <text>已完成 {{(level ? 1 : 0) + (selected.length ? 1 : 0) + (dailyTime ? 1 : 0)}} / 3</text>
+    </view>
+  </view>
+
+  <view class="error-card" wx:if="{{errorMessage}}"><text>!</text><view>{{errorMessage}}</view></view>
+
+  <view class="question-block">
+    <view class="block-head"><view class="step-index">1</view><view><view class="block-title">你的 AI 使用经验</view><view class="block-hint">请选择最符合当前情况的一项</view></view></view>
+    <view class="option {{level === item ? 'active' : ''}}" wx:for="{{levels}}" wx:key="*this" data-value="{{item}}" bindtap="selectLevel"><text>{{item}}</text><view class="select-mark"><text></text></view></view>
+  </view>
+
+  <view class="question-block">
+    <view class="block-head"><view class="step-index">2</view><view><view class="block-title">感兴趣的方向</view><view class="block-hint">可多选，至少选择一项</view></view></view>
+    <view class="chips">
+      <view class="chip {{selectedMap[item] ? 'active' : ''}}" wx:for="{{interests}}" wx:key="*this" data-value="{{item}}" bindtap="toggleInterest"><text class="chip-symbol">{{selectedMap[item] ? '✓' : '+'}}</text><text>{{item}}</text></view>
+    </view>
+    <view class="selection-count">已选择 {{selected.length}} 项</view>
+  </view>
+
+  <view class="question-block">
+    <view class="block-head"><view class="step-index">3</view><view><view class="block-title">计划投入的时间</view><view class="block-hint">后续可在个人资料中调整</view></view></view>
+    <view class="option {{dailyTime === item ? 'active' : ''}}" wx:for="{{times}}" wx:key="*this" data-value="{{item}}" bindtap="selectTime"><text>{{item}}</text><view class="select-mark"><text></text></view></view>
+  </view>
+
+  <button class="submit-button" loading="{{loading}}" disabled="{{loading}}" bindtap="submit">保存并开始学习</button>
+  <view class="privacy-note">学习偏好仅用于优化 AI 学堂内容推荐</view>
+</view>

@@ -1,0 +1,321 @@
+<view class="admin-page">
+  <block wx:if="{{!authorized}}">
+    <view class="login-hero">
+      <view class="brand-mark">AI</view>
+      <view class="login-heading">管理员登录</view>
+      <view class="quick-badge">小程序快捷管理</view>
+      <view class="login-description">用于移动端快速维护教程、工具、知识库、直播活动与用户权限。</view>
+    </view>
+
+    <view class="login-card panel">
+      <view class="field dark-field">
+        <text>管理员用户名</text>
+        <input
+          data-field="username"
+          value="{{username}}"
+          placeholder="请输入管理员用户名"
+          placeholder-class="placeholder"
+          bindinput="field"
+        />
+      </view>
+      <view class="field dark-field">
+        <text>密码</text>
+        <input
+          data-field="password"
+          value="{{password}}"
+          password
+          placeholder="请输入密码"
+          placeholder-class="placeholder"
+          bindinput="field"
+          confirm-type="done"
+          bindconfirm="adminLogin"
+        />
+      </view>
+      <view class="login-error" wx:if="{{loginError}}">{{loginError}}</view>
+      <button class="primary-action" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="adminLogin">登录快捷管理</button>
+      <button class="secondary-action" bindtap="copyWebAdmin">复制完整网页后台地址</button>
+      <view class="http-note">当前网页后台：{{webAdminUrl}}</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="admin-header panel">
+      <view class="header-main">
+        <view class="mini-logo">AI</view>
+        <view class="header-copy">
+          <view class="header-title">AI 学堂</view>
+          <view class="header-subtitle">小程序快捷管理 · {{adminName}}</view>
+        </view>
+      </view>
+      <view class="header-actions">
+        <button bindtap="copyWebAdmin">复制网页后台</button>
+        <button class="logout-button" bindtap="logout">退出</button>
+      </view>
+      <view class="scope-note">场景图库批量排序、教程标签关联及完整桌面操作，请使用网页后台。</view>
+    </view>
+
+    <scroll-view class="tabs" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="tab-list">
+        <view
+          class="tab {{tab === item.key ? 'active' : ''}}"
+          wx:for="{{tabs}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="switchTab"
+        >{{item.label}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="error-panel panel" wx:if="{{errorMessage && !loading}}">
+      <view><view class="error-title">操作未完成</view><text>{{errorMessage}}</text></view>
+      <button bindtap="load">重试</button>
+    </view>
+
+    <view class="loading-panel panel" wx:if="{{loading}}">
+      <view class="loading-dot"></view>
+      <text>正在读取管理数据...</text>
+    </view>
+
+    <view class="overview" wx:if="{{tab === 'overview' && !loading}}">
+      <view class="section-heading">
+        <view class="section-title">数据大盘</view>
+        <view class="section-copy">平台手机注册用户与近期增长概览</view>
+      </view>
+      <view class="metrics">
+        <view class="metric panel">
+          <view class="metric-icon cyan">人</view>
+          <view class="metric-label">手机注册用户</view>
+          <view class="metric-value">{{stats.totalUsers || 0}}</view>
+        </view>
+        <view class="metric panel">
+          <view class="metric-icon blue">↗</view>
+          <view class="metric-label">近 7 日增长率</view>
+          <view class="metric-value">{{stats.userGrowthRate || 0}}<text>%</text></view>
+        </view>
+      </view>
+      <view class="audit-note panel">
+        <view class="audit-title">快捷管理说明</view>
+        <view>本页仅调用服务器已存在的管理接口，保存后与网页端及用户端实时互通。</view>
+      </view>
+    </view>
+
+    <view wx:if="{{tab === 'users' && !loading}}">
+      <view class="section-heading">
+        <view class="section-title">用户与权限管理</view>
+        <view class="section-copy">角色与会员订阅为不同字段，此处仅调整系统角色</view>
+      </view>
+      <view class="data-row panel" wx:for="{{items}}" wx:key="id">
+        <view class="row-main">
+          <view class="row-title">{{item.nickname || item.phone || item.email || item.username || '未命名用户'}}</view>
+          <view class="row-sub">{{item.phone || item.email || '未绑定联系方式'}}</view>
+          <view class="row-tags">
+            <text>{{item.role || 'free'}}</text>
+            <text class="vip-tag" wx:if="{{item.isSubscribed}}">VIP 已订阅</text>
+            <text wx:else>未订阅</text>
+          </view>
+        </view>
+        <button class="row-action" data-id="{{item.id}}" bindtap="changeRole">调整角色</button>
+      </view>
+    </view>
+
+    <view wx:if="{{(tab === 'tutorials' || tab === 'tags' || tab === 'knowledge') && !loading}}">
+      <view class="section-heading heading-with-action">
+        <view>
+          <view class="section-title">{{tab === 'tutorials' ? 'AI场景内容管理' : tab === 'tags' ? 'AI工具管理' : 'AI知识库管理'}}</view>
+          <view class="section-copy">移动端快捷新建、编辑与删除</view>
+        </view>
+        <button class="add-button" bindtap="create">＋ 新增</button>
+      </view>
+      <view class="data-row panel" wx:for="{{items}}" wx:key="id">
+        <view class="row-main">
+          <view class="row-title">{{item.title || item.name || '未命名内容'}}</view>
+          <view class="row-sub">{{item.description || '暂无简介'}}</view>
+          <view class="row-tags">
+            <text>{{item.status || item.type || item.category || '未分类'}}</text>
+            <text wx:if="{{item.difficulty}}">{{item.difficulty}}</text>
+          </view>
+        </view>
+        <view class="row-buttons">
+          <button class="row-action" data-id="{{item.id}}" bindtap="edit">编辑</button>
+          <button class="row-action danger" data-id="{{item.id}}" bindtap="remove">删除</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="live-form panel" wx:if="{{tab === 'live' && !loading}}">
+      <view class="section-heading">
+        <view class="section-title">活动与直播管理</view>
+        <view class="section-copy">字段与网页后台共用同一份服务器配置</view>
+      </view>
+
+      <view class="form-section-title">直播信息</view>
+      <view class="field"><text>直播主题</text><input data-field="title" value="{{live.title}}" placeholder="请输入直播主题" placeholder-class="placeholder" bindinput="liveField"/></view>
+      <view class="field"><text>讲师</text><input data-field="speaker" value="{{live.speaker}}" placeholder="请输入讲师姓名" placeholder-class="placeholder" bindinput="liveField"/></view>
+      <view class="field">
+        <text>直播状态</text>
+        <picker range="{{liveStatusLabels}}" bindchange="pickLiveStatus">
+          <view class="selector">{{live.status === 'upcoming' ? '即将开始' : live.status === 'live' ? '直播中' : live.status === 'ended' ? '已结束' : '请选择状态'}}<text>⌄</text></view>
+        </picker>
+      </view>
+      <view class="field"><text>开始时间</text><input data-field="startTime" value="{{live.startTime}}" placeholder="例如：2026-08-08 20:00" placeholder-class="placeholder" bindinput="liveField"/></view>
+      <view class="field"><text>直播链接</text><input data-field="joinUrl" value="{{live.joinUrl}}" placeholder="请输入直播入口" placeholder-class="placeholder" bindinput="liveField"/></view>
+      <view class="field"><text>直播说明</text><textarea data-field="description" value="{{live.description}}" placeholder="请输入直播介绍" placeholder-class="placeholder" bindinput="liveField"/></view>
+
+      <view class="media-block">
+        <view class="media-heading"><text>直播海报</text><button data-field="liveImages" bindtap="uploadLiveImages">上传图片</button></view>
+        <view class="media-empty" wx:if="{{!live.liveImages.length}}">尚未上传直播海报</view>
+        <view class="media-url" wx:for="{{live.liveImages}}" wx:key="*this">
+          <text user-select>{{index + 1}}. {{item}}</text>
+          <button data-field="liveImages" data-index="{{index}}" bindtap="removeLiveImage">移除</button>
+        </view>
+      </view>
+
+      <view class="form-section-title">线下工作坊</view>
+      <view class="field"><text>工作坊名称</text><input data-field="workshopTitle" value="{{live.workshopTitle}}" placeholder="请输入活动名称" placeholder-class="placeholder" bindinput="liveField"/></view>
+      <view class="field"><text>工作坊时间</text><input data-field="workshopTime" value="{{live.workshopTime}}" placeholder="请输入活动时间" placeholder-class="placeholder" bindinput="liveField"/></view>
+      <view class="field"><text>工作坊地点</text><input data-field="workshopLocation" value="{{live.workshopLocation}}" placeholder="请输入活动地点" placeholder-class="placeholder" bindinput="liveField"/></view>
+      <view class="field"><text>工作坊说明</text><textarea data-field="workshopDescription" value="{{live.workshopDescription}}" placeholder="请输入活动介绍" placeholder-class="placeholder" bindinput="liveField"/></view>
+
+      <view class="media-block">
+        <view class="media-heading"><text>工作坊照片</text><button data-field="workshopImages" bindtap="uploadLiveImages">上传图片</button></view>
+        <view class="media-empty" wx:if="{{!live.workshopImages.length}}">尚未上传工作坊照片</view>
+        <view class="media-url" wx:for="{{live.workshopImages}}" wx:key="*this">
+          <text user-select>{{index + 1}}. {{item}}</text>
+          <button data-field="workshopImages" data-index="{{index}}" bindtap="removeLiveImage">移除</button>
+        </view>
+      </view>
+
+      <view class="form-section-title">首页媒体</view>
+      <view class="field"><text>首页视频地址</text><input data-field="heroVideoUrl" value="{{live.heroVideoUrl}}" placeholder="上传或填写视频 URL" placeholder-class="placeholder" bindinput="liveField"/><button class="inline-upload" bindtap="uploadHeroVideo">上传视频</button></view>
+      <view class="field"><text>社群二维码地址</text><input data-field="communityQrCode" value="{{live.communityQrCode}}" placeholder="上传或填写二维码 URL" placeholder-class="placeholder" bindinput="liveField"/><button class="inline-upload" bindtap="uploadCommunityQr">上传二维码</button></view>
+      <button class="primary-action save-live" loading="{{saving}}" disabled="{{saving}}" bindtap="saveLive">保存活动直播设置</button>
+    </view>
+
+    <view wx:if="{{tab === 'podcasts' && !loading}}">
+      <view class="section-heading">
+        <view class="section-title">北辰AI播客管理</view>
+        <view class="section-copy">上传 MP3 音频并维护节目标题、简介与前台展示顺序</view>
+      </view>
+
+      <view class="podcast-publish panel">
+        <view class="podcast-panel-head">
+          <view><view class="podcast-panel-title">发布新节目</view><view class="podcast-panel-copy">仅支持 MP3，单个文件不超过 200MB。</view></view>
+          <text>新节目</text>
+        </view>
+        <view class="field"><text>节目标题</text><input maxlength="100" data-field="title" value="{{podcastDraft.title}}" placeholder="请输入播客标题" placeholder-class="placeholder" bindinput="podcastDraftField"/></view>
+        <view class="field"><text>节目简介</text><textarea maxlength="1000" data-field="description" value="{{podcastDraft.description}}" placeholder="介绍本期主题、嘉宾或主要内容" placeholder-class="placeholder" bindinput="podcastDraftField"/></view>
+        <view class="audio-picker {{podcastFilePath ? 'selected' : ''}}" bindtap="choosePodcastAudio">
+          <view class="audio-picker-icon">♪</view>
+          <view class="audio-picker-copy">
+            <view>{{podcastFileName || '选择 MP3 文件'}}</view>
+            <text>{{podcastFilePath ? '点击可重新选择文件' : '从微信会话或本机文件中选择'}}</text>
+          </view>
+        </view>
+        <button class="primary-action podcast-publish-button" loading="{{podcastUploading}}" disabled="{{podcastUploading}}" bindtap="publishPodcast">上传并发布</button>
+      </view>
+
+      <view class="podcast-list panel">
+        <view class="podcast-panel-head podcast-list-head">
+          <view><view class="podcast-panel-title">已发布节目</view><view class="podcast-panel-copy">共 {{items.length}} 期，调整顺序或文字后统一保存。</view></view>
+          <button class="podcast-save" loading="{{saving}}" disabled="{{saving || !items.length}}" bindtap="savePodcasts">保存修改</button>
+        </view>
+        <view class="podcast-empty" wx:if="{{!items.length}}">尚未发布播客节目</view>
+        <view class="podcast-row" wx:for="{{items}}" wx:key="id">
+          <view class="podcast-order">{{index + 1}}</view>
+          <view class="podcast-editor">
+            <input maxlength="100" data-index="{{index}}" data-field="title" value="{{item.title}}" placeholder="节目标题" placeholder-class="placeholder" bindinput="podcastItemField"/>
+            <textarea maxlength="1000" data-index="{{index}}" data-field="description" value="{{item.description}}" placeholder="节目简介（可选）" placeholder-class="placeholder" bindinput="podcastItemField"/>
+            <view class="podcast-audio">
+              <text user-select>{{item.audioUrl}}</text>
+              <button data-id="{{item.id}}" bindtap="togglePodcastAudio">{{playingPodcastId === item.id ? '暂停' : '播放'}}</button>
+            </view>
+          </view>
+          <view class="podcast-actions">
+            <button disabled="{{index === 0}}" data-index="{{index}}" data-offset="-1" bindtap="movePodcast">上移</button>
+            <button disabled="{{index === items.length - 1}}" data-index="{{index}}" data-offset="1" bindtap="movePodcast">下移</button>
+            <button class="danger" data-index="{{index}}" bindtap="removePodcast">删除</button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="settings-shell" wx:if="{{tab === 'settings' && !loading}}">
+      <view class="section-heading">
+        <view class="section-title">后台设置与数据看板</view>
+        <view class="section-copy">管理系统缺口反馈、学习进度及全局高级属性配置</view>
+      </view>
+      <view class="settings-switch">
+        <button class="{{settingsTab === 'feedback' ? 'active' : ''}}" data-key="feedback" bindtap="switchSettings">用户学习反馈</button>
+        <button class="{{settingsTab === 'demands' ? 'active' : ''}}" data-key="demands" bindtap="switchSettings">教程需求缺口</button>
+      </view>
+
+      <block wx:if="{{settingsTab === 'feedback'}}">
+        <view class="settings-subheading">来自教程“搞定了 / 还不行”的真实反馈</view>
+        <view class="data-row panel" wx:for="{{items}}" wx:key="id">
+          <view class="row-main"><view class="row-title">{{item.tutorialTitle}}</view><view class="row-sub">提交结果：{{item.result === 'done' ? '搞定了' : '还不行'}}</view><view class="row-tags"><text>{{item.createdAt}}</text></view></view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="settings-subheading">AI 学友未匹配教程时记录的真实用户需求</view>
+        <view class="data-row panel" wx:for="{{items}}" wx:key="id">
+          <view class="row-main"><view class="row-title">{{item.query}}</view><view class="row-sub">累计出现 {{item.count}} 次</view><view class="row-tags"><text>{{item.status}}</text></view></view>
+        </view>
+      </block>
+    </view>
+
+    <view
+      class="empty-panel panel"
+      wx:if="{{!loading && tab !== 'overview' && tab !== 'live' && tab !== 'podcasts' && !items.length}}"
+    >当前模块暂无数据</view>
+  </block>
+
+  <view class="editor-mask" wx:if="{{editor}}">
+    <view class="editor panel">
+      <view class="editor-head">
+        <view><text>{{editor.id ? '编辑' : '新增'}}</text><text class="editor-subtitle">{{editorType === 'tutorials' ? '场景教程' : editorType === 'tags' ? '工具与标签' : '知识文档'}}</text></view>
+        <button bindtap="closeEditor">×</button>
+      </view>
+      <view class="form-error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+
+      <block wx:if="{{editorType === 'tutorials'}}">
+        <view class="field"><text>教程标题 *</text><input data-field="title" value="{{editor.title}}" placeholder="请输入教程标题" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>推荐工具</text><input data-field="toolName" value="{{editor.toolName}}" placeholder="例如 ChatGPT" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>一句话简介</text><textarea data-field="description" value="{{editor.description}}" placeholder="请输入教程简介" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>详细图文内容</text><textarea class="long-textarea" data-field="content" value="{{editor.content}}" placeholder="支持 Markdown 文本" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="form-grid">
+          <view class="field"><text>时长（分钟）</text><input type="number" data-field="duration" value="{{editor.duration}}" bindinput="editorField"/></view>
+          <view class="field"><text>难度</text><picker range="{{difficultyLabels}}" data-field="difficulty" data-options="difficulty" bindchange="pickEditorField"><view class="selector">{{editor.difficulty === 'L1' ? '入门 L1' : editor.difficulty === 'L2' ? '进阶 L2' : editor.difficulty === 'L3' ? '高级 L3' : '请选择难度'}}<text>⌄</text></view></picker></view>
+        </view>
+        <view class="field"><text>发布状态</text><picker range="{{tutorialStatusLabels}}" data-field="status" data-options="tutorialStatus" bindchange="pickEditorField"><view class="selector">{{editor.status === 'published' ? '已发布' : editor.status === 'draft' ? '草稿' : '请选择状态'}}<text>⌄</text></view></picker></view>
+        <view class="media-actions">
+          <button bindtap="uploadTutorialImage">上传封面</button>
+          <button bindtap="uploadTutorialVideo">上传视频</button>
+        </view>
+        <view class="asset-value" wx:if="{{editor.imageUrl}}"><text user-select>封面：{{editor.imageUrl}}</text></view>
+        <view class="asset-value" wx:if="{{editor.videoUrl}}"><text user-select>视频：{{editor.videoUrl}}</text></view>
+      </block>
+
+      <block wx:elif="{{editorType === 'tags'}}">
+        <view class="field"><text>名称 *</text><input data-field="name" value="{{editor.name}}" placeholder="请输入工具或标签名称" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>类型</text><picker range="{{tagTypeLabels}}" data-field="type" data-options="tagType" bindchange="pickEditorField"><view class="selector">{{editor.type === 'scene' ? '场景' : editor.type === 'tool' ? '工具' : editor.type === 'role' ? '角色' : editor.type === 'overseas' ? '海外' : '请选择类型'}}<text>⌄</text></view></picker></view>
+        <view class="field"><text>分类</text><input data-field="category" value="{{editor.category}}" placeholder="例如：AI搜索" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>简介</text><textarea data-field="description" value="{{editor.description}}" placeholder="请输入简介" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>访问地址</text><input data-field="url" value="{{editor.url}}" placeholder="请输入完整 URL" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>图标地址</text><input data-field="icon" value="{{editor.icon}}" placeholder="上传或填写图片 URL" placeholder-class="placeholder" bindinput="editorField"/><button class="inline-upload" bindtap="uploadTagIcon">上传图标</button></view>
+        <view class="field"><text>排序值</text><input type="number" data-field="sortOrder" value="{{editor.sortOrder}}" bindinput="editorField"/></view>
+      </block>
+
+      <block wx:else>
+        <view class="field"><text>文档标题 *</text><input data-field="title" value="{{editor.title}}" placeholder="请输入知识文档标题" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>分类</text><input data-field="category" value="{{editor.category}}" placeholder="例如：通用" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>发布状态</text><picker range="{{knowledgeStatusLabels}}" data-field="status" data-options="knowledgeStatus" bindchange="pickEditorField"><view class="selector">{{editor.status === 'published' ? '已发布' : editor.status === 'draft' ? '草稿' : '请选择状态'}}<text>⌄</text></view></picker></view>
+        <view class="field"><text>摘要</text><textarea data-field="description" value="{{editor.description}}" placeholder="请输入文档摘要" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>Markdown 正文</text><textarea class="long-textarea" data-field="content" value="{{editor.content}}" placeholder="请输入 Markdown 内容" placeholder-class="placeholder" bindinput="editorField"/></view>
+        <view class="field"><text>标签（逗号分隔）</text><input data-field="tagsText" value="{{editor.tagsText}}" placeholder="AI, 提示词, 效率" placeholder-class="placeholder" bindinput="editorField"/></view>
+      </block>
+
+      <button class="primary-action editor-save" loading="{{saving}}" disabled="{{saving}}" bindtap="saveEditor">保存并同步</button>
+    </view>
+  </view>
+</view>

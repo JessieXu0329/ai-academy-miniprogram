@@ -1,0 +1,29 @@
+<view class="page activity-page">
+  <view class="learning-path card" wx:if="{{isLearningPath}}">
+    <view class="path-tag">学习路径</view>
+    <view class="path-icon"><view></view><view></view><view></view></view>
+    <view class="path-title">AI 技能路径图</view>
+    <view class="path-desc">根据岗位和目标组织的学习路径正在整理中。</view>
+    <button class="primary-btn path-home" bindtap="goHome">返回首页</button>
+  </view>
+  <block wx:else>
+    <view class="loading-panel card" wx:if="{{loading}}" aria-label="正在加载活动信息"><view class="loading-line loading-title-line"></view><view class="loading-line"></view><view class="loading-line loading-short-line"></view><view class="loading-text">正在加载活动信息</view></view>
+    <view class="state card" wx:elif="{{loadFailed}}"><view class="state-icon">!</view><view class="state-title">活动信息加载失败</view><view class="state-desc">请检查网络后重新加载</view><button bindtap="load">重新加载</button></view>
+    <block wx:elif="{{settings}}">
+    <view class="activity-hero"><view class="hero-label">面对面学习</view><view class="hero-title">线下活动预约</view><view class="hero-desc">面对面交流真实 AI 应用经验，完成一次可落地的实践。</view></view>
+    <view class="event card">
+      <view class="event-label">近期活动</view>
+      <view class="event-title">{{settings.workshopTitle || '暂未发布线下活动'}}</view>
+      <view class="event-meta" wx:if="{{settings.workshopTime}}"><text>时间</text><view>{{settings.workshopTime}}</view></view>
+      <view class="event-meta" wx:if="{{settings.workshopLocation}}"><text>地点</text><view>{{settings.workshopLocation}}</view></view>
+      <view class="event-desc">{{settings.workshopDescription || '活动详情正在筹备中，请稍后查看。'}}</view>
+      <button class="primary-btn" bindtap="reserve">查看活动海报并预约</button>
+    </view>
+    <view class="poster-section" wx:if="{{settings.workshopImages.length}}"><view class="poster-heading"><view>活动海报</view><text>点击查看高清原图</text></view><view class="poster-list"><view class="poster-card card" wx:for="{{settings.workshopImages}}" wx:key="*this" data-url="{{item}}" bindtap="previewWorkshop" hover-class="poster-active"><image class="poster" src="{{item}}" mode="widthFix" lazy-load show-menu-by-longpress/><view class="poster-caption"><text>活动详情海报 {{index + 1}}</text><text>查看原图</text></view></view></view></view>
+    <view id="community" class="community card">
+      <view class="community-copy"><view class="community-label">学习社群</view><view class="community-title">加入 AI 学员社群</view><view class="community-desc">获取课程通知、活动提醒与学习资料，和同学持续交流。</view><button class="community-btn" bindtap="joinCommunity">查看社群二维码</button></view>
+      <view class="qr-wrap" bindtap="joinCommunity"><image wx:if="{{settings.communityQrCode}}" src="{{settings.communityQrCode}}" mode="aspectFit" show-menu-by-longpress/><view wx:else class="qr-empty">二维码<br/>待发布</view><text>{{settings.communityQrCode ? '点击放大' : '发布后显示'}}</text></view>
+    </view>
+    </block>
+  </block>
+</view>

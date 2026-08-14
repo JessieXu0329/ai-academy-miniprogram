@@ -1,0 +1,39 @@
+<view class="page profile-edit-page">
+  <view class="hero">
+    <view class="hero-title">个人信息管理</view>
+    <view class="hero-subtitle">更新头像和昵称后，将同步到你的 AI 学堂账号。</view>
+  </view>
+
+  <view class="error-card" wx:if="{{errorMessage}}"><text>!</text><view>{{errorMessage}}</view></view>
+
+  <view class="profile-panel" wx:if="{{user}}">
+    <view class="avatar-section">
+      <view class="avatar-label">个人头像</view>
+      <view class="avatar-frame" bindtap="chooseAvatar">
+        <image wx:if="{{avatar}}" src="{{avatar}}" mode="aspectFill" />
+        <view wx:else class="avatar-empty">AI</view>
+        <view class="avatar-loading" wx:if="{{loading}}">处理中</view>
+      </view>
+      <button class="change-avatar" disabled="{{loading}}" bindtap="chooseAvatar">从相册选择图片</button>
+      <view class="avatar-hint">支持从相册选择图片，上传后立即同步</view>
+    </view>
+
+    <view class="section-title">账号信息</view>
+
+    <view class="field">
+      <view class="field-head"><text>用户昵称</text><text>可修改</text></view>
+      <view class="input-shell"><input maxlength="24" value="{{nickname}}" placeholder="请输入昵称" placeholder-class="placeholder" cursor-spacing="24" bindinput="nickname" /><text class="field-mark">24 字内</text></view>
+    </view>
+    <view class="field">
+      <view class="field-head"><text>绑定手机</text><text>账号同步，不可修改</text></view>
+      <view class="input-shell disabled"><input disabled value="{{user.phone}}" placeholder="未绑定" placeholder-class="placeholder" /></view>
+    </view>
+    <view class="field">
+      <view class="field-head"><text>会员身份</text><text>账号同步，不可修改</text></view>
+      <view class="input-shell disabled"><text class="membership-value">{{user.isSubscribed ? '👑 VIP 尊享会员' : '免费学员'}}</text></view>
+    </view>
+
+    <button class="save-button" loading="{{loading}}" disabled="{{loading}}" bindtap="save">保存修改</button>
+    <view class="save-hint">保存成功后会自动返回“我的”页面</view>
+  </view>
+</view>

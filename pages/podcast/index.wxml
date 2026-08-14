@@ -1,0 +1,139 @@
+<view class="podcast-page">
+  <view class="podcast-hero">
+    <view class="hero-copy">
+      <text class="eyebrow">AI 实践播客</text>
+      <view class="hero-title">北辰AI播客</view>
+      <view class="hero-description">听见真实的 AI 实践经验，在通勤、休息和碎片时间里持续更新认知。</view>
+    </view>
+    <view class="signal-art" aria-hidden="true">
+      <view
+        class="signal-bar"
+        wx:for="{{signalHeights}}"
+        wx:key="*this"
+        style="height: {{item}}%;"
+      ></view>
+    </view>
+  </view>
+
+  <view class="podcast-content">
+    <view class="content-heading">
+      <view>
+        <view class="content-title">全部节目</view>
+        <view class="release-meta" wx:if="{{allPodcasts.length}}">
+          <text class="release-count">已发布 {{allPodcasts.length}} 期</text>
+          <text class="meta-dot" wx:if="{{latestPodcastDate}}"></text>
+          <text class="latest-date" wx:if="{{latestPodcastDate}}">最近更新于 {{latestPodcastDate}}</text>
+        </view>
+        <view class="waiting-copy" wx:else>等待新节目上线</view>
+      </view>
+    </view>
+
+    <view class="search-box" wx:if="{{allPodcasts.length}}">
+      <text class="search-icon">⌕</text>
+      <input
+        value="{{query}}"
+        placeholder="搜索标题或简介"
+        placeholder-class="search-placeholder"
+        bindinput="onSearch"
+      />
+      <text class="clear-search" wx:if="{{query}}" bindtap="clearSearch">×</text>
+    </view>
+
+    <view class="state-card" wx:if="{{loading}}">
+      <view class="loading-pulse"></view>
+      <text>正在加载播客节目...</text>
+    </view>
+
+    <view class="state-card error-state" wx:elif="{{loadError}}">
+      <view class="state-title">播客内容加载失败</view>
+      <view class="state-copy">{{loadError}}</view>
+      <view class="retry-button" aria-role="button" bindtap="load" hover-class="control-active">重新加载</view>
+    </view>
+
+    <view class="state-card" wx:elif="{{!podcasts.length}}">
+      <view class="state-title">{{query ? '没有匹配的节目' : '管理员尚未发布播客节目'}}</view>
+      <view class="state-copy">{{query ? '换个关键词继续搜索吧' : '新节目发布后会第一时间出现在这里'}}</view>
+    </view>
+
+    <view class="episode-list" wx:else>
+      <view
+        class="episode-row {{activeAudioId === item.id ? 'active' : ''}}"
+        wx:for="{{podcasts}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="togglePlayback"
+        aria-role="button"
+        aria-label="{{playingAudioId === item.id ? '暂停' : '播放'}} {{item.title}}"
+        hover-class="episode-pressed"
+      >
+        <view class="episode-top">
+          <view
+            class="play-button {{playingAudioId === item.id ? 'playing' : ''}}"
+            data-id="{{item.id}}"
+            aria-role="button"
+            catchtap="togglePlayback"
+            aria-label="{{playingAudioId === item.id ? '暂停' : '播放'}}"
+            hover-class="control-active"
+          >
+            <text wx:if="{{playingAudioId === item.id}}">Ⅱ</text>
+            <text class="play-triangle" wx:else>▶</text>
+          </view>
+
+          <view class="episode-main">
+            <view class="episode-meta-line">
+              <text class="episode-number">{{item.displayNumber}}</text>
+              <text class="episode-date" wx:if="{{item.displayDate}}">{{item.displayDate}}</text>
+            </view>
+            <view class="episode-title">{{item.title}}</view>
+            <view class="episode-description" wx:if="{{item.description}}">{{item.description}}</view>
+          </view>
+
+          <view class="speed-control">
+            <view
+              class="speed-button {{speedMenuId === item.id ? 'menu-open' : ''}}"
+              data-id="{{item.id}}"
+              aria-role="button"
+              catchtap="toggleSpeedMenu"
+              aria-label="设置播放倍速"
+              hover-class="control-active"
+            >{{item.playbackRate}}×</view>
+          </view>
+        </view>
+
+        <view class="player-panel" wx:if="{{activeAudioId === item.id}}" catchtap="noop">
+          <view class="time-row">
+            <text>{{currentTimeText}}</text>
+            <text>{{durationText}}</text>
+          </view>
+          <slider
+            class="progress-slider"
+            min="0"
+            max="{{duration || 1}}"
+            value="{{currentTime}}"
+            step="1"
+            block-size="16"
+            activeColor="#54ebcf"
+            backgroundColor="#294663"
+            bindchanging="onSeekChanging"
+            bindchange="onSeekChange"
+          />
+        </view>
+        <view class="play-hint" wx:else>点击播放</view>
+
+        <view class="speed-menu" wx:if="{{speedMenuId === item.id}}" catchtap="noop">
+          <view
+            class="speed-option {{item.playbackRate === rate ? 'selected' : ''}}"
+            wx:for="{{speedOptions}}"
+            wx:for-item="rate"
+            wx:key="*this"
+            data-id="{{item.id}}"
+            data-rate="{{rate}}"
+            aria-role="button"
+            catchtap="selectSpeed"
+            hover-class="control-active"
+          >{{rate}}×</view>
+          </view>
+      </view>
+    </view>
+  </view>
+</view>

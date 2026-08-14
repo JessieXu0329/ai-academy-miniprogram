@@ -1,0 +1,67 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/cases/index",
+    "pages/tools/index",
+    "pages/knowledge/index",
+    "pages/profile/index",
+    "pages/tutorial/index",
+    "pages/knowledge-detail/index",
+    "pages/live/index",
+    "pages/podcast/index",
+    "pages/path/index",
+    "pages/coach/index",
+    "pages/vip/index",
+    "pages/profile-edit/index",
+    "pages/admin/index",
+    "pages/questionnaire/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "AI 学堂",
+    "navigationBarBackgroundColor": "#101d33",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#101d33",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#8ea8c3",
+    "selectedColor": "#42a5ff",
+    "backgroundColor": "#12233d",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home-default.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/cases/index",
+        "text": "AI 场景",
+        "iconPath": "assets/tabbar/scenes-default.png",
+        "selectedIconPath": "assets/tabbar/scenes-active.png"
+      },
+      {
+        "pagePath": "pages/knowledge/index",
+        "text": "AI 知识库",
+        "iconPath": "assets/tabbar/knowledge-default.png",
+        "selectedIconPath": "assets/tabbar/knowledge-active.png"
+      },
+      {
+        "pagePath": "pages/tools/index",
+        "text": "AI 工具库",
+        "iconPath": "assets/tabbar/tools-default.png",
+        "selectedIconPath": "assets/tabbar/tools-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/tabbar/profile-default.png",
+        "selectedIconPath": "assets/tabbar/profile-active.png"
+      }
+    ]
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

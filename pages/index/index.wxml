@@ -1,0 +1,221 @@
+<view class="home-page">
+  <view class="hero-section">
+    <view class="hero-glow hero-glow-left"></view>
+    <view class="hero-glow hero-glow-right"></view>
+    <view class="hero-content">
+      <view class="brand-manifesto">
+        <text class="brand-title">AI应用学堂</text>
+        <text class="brand-copy">陪伴非技术背景伙伴，从「用AI」到「用好AI」，学以致用，做AI创变者！</text>
+      </view>
+
+      <view class="coach-search">
+        <textarea
+          class="coach-input"
+          value="{{prompt}}"
+          maxlength="400"
+          auto-height="{{false}}"
+          confirm-type="send"
+          confirm-hold="{{true}}"
+          placeholder="描述你的需求，例如：整理一份 AI 趋势报告..."
+          placeholder-class="coach-placeholder"
+          bindinput="handlePromptInput"
+          bindconfirm="submitPrompt"
+        ></textarea>
+        <view class="coach-search-footer">
+          <view class="coach-mode"><text class="spark">✦</text><text>AI 学友</text></view>
+          <button plain="{{true}}" class="coach-submit {{prompt ? 'is-ready' : 'is-disabled'}}" disabled="{{!prompt}}" bindtap="submitPrompt" aria-label="发送">↑</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="main-content">
+    <view class="sync-warning" wx:if="{{hasPartialFailure}}">
+      <view>
+        <text class="sync-warning-title">部分内容暂未同步</text>
+        <text class="sync-warning-copy">基础入口仍可使用，点击重试获取后台最新内容。</text>
+      </view>
+      <button bindtap="retryAll">重新加载</button>
+    </view>
+
+    <view class="highlight-section">
+      <view class="home-podcast-entry" aria-role="button" bindtap="goPodcast" hover-class="home-podcast-active">
+        <view class="home-podcast-mark" aria-hidden="true">
+          <view class="podcast-bar podcast-bar-1"></view>
+          <view class="podcast-bar podcast-bar-2"></view>
+          <view class="podcast-bar podcast-bar-3"></view>
+          <view class="podcast-bar podcast-bar-4"></view>
+          <view class="podcast-bar podcast-bar-5"></view>
+        </view>
+        <view class="home-podcast-copy">
+          <view class="home-podcast-kicker">AI 实践播客</view>
+          <view class="home-podcast-title">北辰AI播客</view>
+          <view class="home-podcast-description">听见真实的 AI 实践经验，在通勤与碎片时间持续更新认知</view>
+        </view>
+        <view class="home-podcast-cta"><text>收听</text><text>›</text></view>
+      </view>
+
+      <view class="highlight-card live-card" bindtap="goLive">
+        <view class="highlight-main">
+          <view class="highlight-heading">
+            <view class="highlight-icon"><image src="/assets/video.svg" mode="aspectFit"></image></view>
+            <view>
+              <view class="highlight-title">线上直播</view>
+              <view class="highlight-lead">每周都会 AI 主题直播</view>
+            </view>
+          </view>
+          <view class="highlight-desc">带您了解当下热门、实用的 AI 应用场景</view>
+          <view class="highlight-meta">◉ 下次教程：{{liveSettings.startTime || '时间待定'}}</view>
+          <button class="highlight-action">查看直播详情</button>
+        </view>
+        <view class="highlight-art art-live"><image src="/assets/video.svg" mode="aspectFit"></image></view>
+      </view>
+
+      <view class="highlight-card workshop-card" bindtap="goWorkshop">
+        <view class="highlight-main">
+          <view class="highlight-heading">
+            <view class="highlight-icon"><image src="/assets/ai-platform.svg" mode="aspectFit"></image></view>
+            <view>
+              <view class="highlight-title">线下活动预约</view>
+              <view class="highlight-lead">参与 AI 实践工作坊</view>
+            </view>
+          </view>
+          <view class="highlight-desc">面对面交流，动手搞定 25+ AI 应用场景</view>
+          <view class="highlight-meta">◉ 近期活动：{{liveSettings.workshopTitle || '线下 AI 实践工作坊'}}</view>
+          <button class="highlight-action">查阅活动与预约</button>
+        </view>
+        <view class="highlight-art art-workshop"><image src="/assets/ai-platform.svg" mode="aspectFit"></image></view>
+      </view>
+
+      <view class="highlight-card community-card" bindtap="goCommunity">
+        <view class="highlight-main">
+          <view class="highlight-heading">
+            <view class="highlight-icon"><image src="/assets/chat.svg" mode="aspectFit"></image></view>
+            <view>
+              <view class="highlight-title">加入社群</view>
+              <view class="highlight-lead">官方 AI 学员交流群</view>
+            </view>
+          </view>
+          <view class="highlight-desc">实时答疑、资料分享、同行交流</view>
+          <view class="highlight-meta">◉ 微信扫码加入官方交流群</view>
+          <button class="highlight-action">扫码加入社群</button>
+        </view>
+        <view class="highlight-art art-community"><image src="/assets/chat.svg" mode="aspectFit"></image></view>
+      </view>
+    </view>
+
+    <view class="home-section scenario-section">
+      <view class="section-heading">
+        <view>
+          <view class="section-title-text">常用办公场景</view>
+          <view class="section-description">迅速达到高水平的 AI 应用场景</view>
+        </view>
+        <text class="section-more" bindtap="goCases">查看全部 ›</text>
+      </view>
+
+      <view class="scenario-list">
+        <view class="scenario-card" wx:for="{{scenarioCards}}" wx:key="name" data-tag="{{item.name}}" bindtap="goScenario">
+          <view class="scenario-icon scenario-icon-{{index}}">{{item.icon}}</view>
+          <view class="scenario-copy">
+            <view class="scenario-name">{{item.name}}</view>
+            <view class="scenario-desc">{{item.desc}}</view>
+          </view>
+          <text class="card-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="home-section library-section">
+      <view class="section-heading">
+        <view>
+          <view class="section-title-text">AI 工具库</view>
+          <view class="section-description">发现管理员精选的实用 AI 工具</view>
+        </view>
+        <text class="section-more" bindtap="goTools">查看更多 ›</text>
+      </view>
+
+      <scroll-view class="category-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}" aria-label="工具分类">
+        <view class="category-strip">
+          <button
+            class="category-chip"
+            wx:for="{{toolCategories}}"
+            wx:key="key"
+            data-category="{{item.key}}"
+            bindtap="chooseToolCategory"
+          ><text>{{item.icon}}</text>{{item.label}}</button>
+        </view>
+      </scroll-view>
+
+      <view class="preview-loading" wx:if="{{toolsLoading}}">
+        <view class="preview-skeleton" wx:for="{{[1,2,3]}}" wx:key="*this"></view>
+      </view>
+      <view class="section-state" wx:elif="{{toolsFailed}}">
+        <text class="state-icon">↻</text>
+        <text class="state-title">AI 工具暂时加载失败</text>
+        <text class="state-copy">请检查网络后重试</text>
+        <button bindtap="retryTools">重新加载</button>
+      </view>
+      <view class="section-state" wx:elif="{{!toolPreview.length}}">
+        <text class="state-icon">✦</text>
+        <text class="state-title">管理员暂未上传工具</text>
+        <text class="state-copy">新工具发布后会显示在这里</text>
+      </view>
+      <view class="tool-grid" wx:else>
+        <view class="tool-card" wx:for="{{toolPreview}}" wx:key="id" bindtap="goTools">
+          <view class="tool-icon">
+            <image wx:if="{{item.icon}}" src="{{item.icon}}" mode="aspectFill"></image>
+            <text wx:else>{{item.letter}}</text>
+          </view>
+          <view class="tool-body">
+            <view class="tool-name">{{item.name}}</view>
+            <view class="tool-description">{{item.description}}</view>
+            <view class="tool-tags" wx:if="{{item.categoryLabels.length}}">
+              <text wx:for="{{item.categoryLabels}}" wx:for-item="category" wx:key="*this">{{category}}</text>
+            </view>
+          </view>
+          <text class="card-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="home-section library-section knowledge-section">
+      <view class="section-heading">
+        <view>
+          <view class="section-title-text">AI 知识库</view>
+          <view class="section-description">阅读管理员整理的 AI 知识与实践内容</view>
+        </view>
+        <text class="section-more" bindtap="goKnowledge">查看更多 ›</text>
+      </view>
+
+      <view class="preview-loading" wx:if="{{knowledgeLoading}}">
+        <view class="preview-skeleton" wx:for="{{[1,2,3]}}" wx:key="*this"></view>
+      </view>
+      <view class="section-state" wx:elif="{{knowledgeFailed}}">
+        <text class="state-icon">↻</text>
+        <text class="state-title">AI 知识暂时加载失败</text>
+        <text class="state-copy">请检查网络后重试</text>
+        <button bindtap="retryKnowledge">重新加载</button>
+      </view>
+      <view class="section-state" wx:elif="{{!knowledgePreview.length}}">
+        <text class="state-icon">⌘</text>
+        <text class="state-title">管理员暂未上传知识内容</text>
+        <text class="state-copy">新文章发布后会显示在这里</text>
+      </view>
+      <view class="knowledge-list" wx:else>
+        <view class="knowledge-card" wx:for="{{knowledgePreview}}" wx:key="id" data-id="{{item.id}}" bindtap="openKnowledge">
+          <view class="knowledge-icon">⌘</view>
+          <view class="knowledge-copy">
+            <view class="knowledge-title">{{item.title}}</view>
+            <view class="knowledge-description">{{item.description}}</view>
+          </view>
+          <text class="card-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="home-footer">
+    <text>AI应用学堂：让每一个中国人都能享受AI（智能）的陪伴</text>
+    <text class="filing">浙ICP备2026059728号-1</text>
+  </view>
+</view>

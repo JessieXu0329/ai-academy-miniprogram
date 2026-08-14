@@ -1,0 +1,62 @@
+<view class="page tools-page">
+  <view class="page-content">
+    <view class="hero">
+      <view class="hero-badge">精选工具 · 持续更新</view>
+      <view class="hero-title">AI 工具库</view>
+      <view class="hero-subtitle">从真实工作流中筛选值得使用的 AI 工具，让每一次选择更准确。</view>
+    </view>
+
+    <view class="search-panel">
+      <view class="search">
+        <view class="search-icon"></view>
+        <input
+          value="{{query}}"
+          placeholder="搜索入选的工具"
+          placeholder-class="search-placeholder"
+          confirm-type="search"
+          bindinput="search"
+        />
+      </view>
+
+      <view class="filter-label"><text>工具分类</text><text>当前：{{activeCategory}}</text></view>
+      <scroll-view class="categories" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="category-list">
+          <view
+            class="category {{activeCategory === item ? 'active' : ''}}"
+            wx:for="{{categories}}"
+            wx:key="*this"
+            data-category="{{item}}"
+            bindtap="selectCategory"
+          >{{item}}</view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="content-shell">
+      <view class="section-header">
+        <view class="section-title">AI 工具库</view>
+        <view class="result-count">共 {{tools.length}} 款工具</view>
+      </view>
+
+      <view class="state-card" wx:if="{{loading}}"><view class="loader"><text></text><text></text><text></text></view><view>正在同步工具目录</view></view>
+      <view class="state-card error" wx:elif="{{loadFailed}}"><view class="state-symbol">!</view><view class="state-title">工具数据加载失败</view><view class="state-copy">请检查网络连接后重新加载</view><button class="retry-button" bindtap="load">重新加载</button></view>
+      <view class="state-card" wx:elif="{{!tools.length}}"><view class="state-symbol">⌕</view><view class="state-title">没有符合当前条件的工具</view><view class="state-copy">尝试更换分类或搜索词</view></view>
+
+      <view class="tools-grid" wx:else>
+        <view class="tool-card" wx:for="{{tools}}" wx:key="id" data-url="{{item.url}}" bindtap="open">
+          <view class="tool-icon">
+            <image wx:if="{{item.icon}}" src="{{item.icon}}" mode="aspectFill" lazy-load />
+            <view wx:else class="fallback-icon"><view class="chip-core">{{item.letter}}</view></view>
+          </view>
+
+          <view class="tool-main">
+            <view class="tool-tags"><text class="category-badge">{{item.category}}</text><text class="role-badge">{{item.roleTag}}</text></view>
+            <view class="tool-title">{{item.name}}</view>
+            <view class="tool-desc">{{item.description}}</view>
+            <view class="tool-footer"><text>访问官网</text><view class="copy-link"><text>复制链接</text><text class="arrow">›</text></view></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

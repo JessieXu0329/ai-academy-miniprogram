@@ -1,0 +1,43 @@
+<view class="page vip-page">
+  <view class="vip-hero">
+    <view class="vip-emblem">V</view>
+    <view class="hero-copy"><view class="hero-title">AI 学堂尊享 VIP 会员</view><view class="hero-subtitle">无限制解锁全站案例、专属工具链与 AI 学友服务</view></view>
+  </view>
+
+  <view class="loading-panel panel" wx:if="{{syncing && !user}}"><view class="loading-dot"></view><text>正在同步会员状态</text></view>
+  <view class="error-panel" wx:if="{{errorMessage && !syncing}}"><view><view>操作未完成</view><text>{{errorMessage}}</text></view><button bindtap="retrySync">重试同步</button></view>
+
+  <view class="login-needed panel" wx:if="{{!syncing && !user}}">
+    <view class="login-title">登录后查看会员状态</view>
+    <view class="login-copy">使用原 AI 学堂账号登录，已有会员权益会自动同步。</view>
+    <button class="primary-action" bindtap="goLogin">前往手机号登录</button>
+  </view>
+
+  <block wx:if="{{user}}">
+    <view class="status-panel panel" wx:if="{{user.isSubscribed}}">
+      <view class="status-head"><view><view class="active-label"><text></text>会员生效中</view><view class="plan">年度尊享 VIP</view></view><view class="status-chip">已开通</view></view>
+      <view class="status-line"><text>全部教程</text><text>无限学习</text></view>
+      <view class="status-line"><text>AI 学友</text><text>已解锁</text></view>
+      <view class="status-line"><text>有效期至</text><text>{{expiryText}}</text></view>
+      <button class="primary-action" bindtap="checkout" loading="{{paying}}" disabled="{{paying}}">¥49.00 续费一年</button>
+      <view class="one-time-note">一次性年卡，不会自动扣费；重复购买会在当前有效期上增加一年。</view>
+    </view>
+
+    <block wx:else>
+      <view class="benefits panel">
+        <view class="section-title">会员权益</view>
+        <view class="benefit"><text class="benefit-index">1</text><view><view>全站案例无限解锁</view><view>畅学全部岗位的实战案例与分镜提示词</view></view></view>
+        <view class="benefit"><text class="benefit-index">2</text><view><view>专属 AI 学友随问随答</view><view>提效疑问随时在线诊断解答</view></view></view>
+        <view class="benefit"><text class="benefit-index">3</text><view><view>新功能优先体验</view><view>优先使用前沿大模型工具与最新教程</view></view></view>
+      </view>
+
+      <view class="price-panel panel">
+        <view class="price-head"><view class="price-label">年度尊享 VIP</view><view class="discount-tag">限时价</view></view>
+        <view class="price"><text>¥</text><text class="price-value">49.00</text><text class="original-price">原价 ¥498.00/年</text></view>
+        <view class="price-note">包含 365 天无限全站使用权限</view>
+      </view>
+      <button class="primary-action buy" bindtap="checkout" loading="{{paying}}" disabled="{{paying}}">微信支付 ¥49.00 开通年卡</button>
+      <view class="one-time-note purchase-note">登录后购买 · 一次性付款 · 不会自动续费</view>
+    </block>
+  </block>
+</view>

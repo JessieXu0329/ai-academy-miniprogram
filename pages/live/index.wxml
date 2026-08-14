@@ -1,0 +1,19 @@
+<view class="page">
+  <view class="loading-panel card" wx:if="{{loading}}" aria-label="正在加载直播信息">
+    <view class="loading-line loading-line-short"></view><view class="loading-line loading-line-title"></view><view class="loading-line"></view><view class="loading-line loading-line-medium"></view>
+    <view class="loading-text">正在加载直播信息</view>
+  </view>
+  <view class="state-panel card" wx:elif="{{loadFailed}}"><view class="state-icon">!</view><view class="state-title">直播信息加载失败</view><view class="state-desc">请检查网络后重新加载</view><button class="retry-btn" bindtap="load">重新加载</button></view>
+  <block wx:elif="{{settings}}">
+    <view class="live-hero card">
+      <view class="hero-header"><view class="status {{settings.status}}"><text class="status-dot"></text>{{statusText}}</view><view class="time"><text>直播时间</text><view>{{settings.startTime || '待公布'}}</view></view></view>
+      <view class="title">{{settings.title || '暂未发布直播主题'}}</view>
+      <view class="speaker"><text>讲</text><view>{{settings.speaker || '讲师待公布'}}</view></view>
+      <view class="desc">{{settings.description || '直播介绍即将发布，敬请关注。'}}</view>
+      <view class="hero-actions"><button class="primary-btn" bindtap="join">{{settings.status === 'live' ? '立即进入直播间' : '预约并复制直播链接'}}</button><button class="secondary-btn" bindtap="goHome">返回主页</button></view>
+    </view>
+    <view class="gallery-heading"><view class="section-title">课程宣发海报与详细图解</view><view>点击海报可放大查看高清原图</view></view>
+    <view class="photo-list" wx:if="{{settings.liveImages.length}}"><view class="poster-card card" wx:for="{{settings.liveImages}}" wx:key="*this" data-url="{{item}}" bindtap="preview" hover-class="poster-active"><image class="photo" src="{{item}}" mode="widthFix" lazy-load show-menu-by-longpress/><view class="caption"><text>直播详情海报 {{index + 1}}</text><text>查看原图</text></view></view></view>
+    <view class="state-panel card" wx:else><view class="poster-empty-icon"><view></view></view><view class="state-title">暂无直播宣发海报</view><view class="state-desc">海报发布后会在这里展示</view></view>
+  </block>
+</view>
